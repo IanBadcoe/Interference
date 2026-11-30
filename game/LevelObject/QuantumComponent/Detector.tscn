@@ -13,6 +13,7 @@ script = ExtResource("1_m7yar")
 Component = NodePath("AbsorberComponent")
 PlacementTestShape = NodePath("CollisionShape2D")
 Sprite = NodePath("Sprite2D")
+RotationIncrementDegrees = 90
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=530236245]
 shape = SubResource("RectangleShape2D_celk1")

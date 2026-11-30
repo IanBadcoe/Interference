@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://mkf4keayogt0" path="res://LevelObject/QuantumComponent/OneSidedMirror.tscn" id="7_kxr0u"]
 [ext_resource type="PackedScene" uid="uid://dlrbihqywf4g3" path="res://LevelObject/QuantumComponent/TwoSidedMirror.tscn" id="8_kv5fy"]
 [ext_resource type="PackedScene" uid="uid://gmppn6b84q5p" path="res://LevelObject/QuantumComponent/Detector.tscn" id="9_jeepb"]
+[ext_resource type="PackedScene" uid="uid://dwwpc8th71062" path="res://LevelObject/QuantumComponent/Light.tscn" id="10_8x8nf"]
 
 [node name="TestLevel" type="Node2D" unique_id=1527001300]
 script = ExtResource("1_2yvdw")
@@ -49,3 +50,8 @@ position = Vector2(64, 48)
 
 [node name="Detector" parent="." unique_id=25212746 instance=ExtResource("9_jeepb")]
 position = Vector2(-64, 32)
+
+[node name="Light" parent="." unique_id=1291583694 instance=ExtResource("10_8x8nf")]
+position = Vector2(-32, 0)
+
+[connection signal="TriggerChanged" from="Detector" to="Light" method="SetTriggered"]
