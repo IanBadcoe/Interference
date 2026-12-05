@@ -18,6 +18,11 @@ public abstract partial class QuantumComponent : Node2D
     
     public Component Component { get; protected set; }
 
+    // if we are something that only ever absorbs beams, never emits/reflects or transmits them, then
+    // we can save on creating unnecessary beams which can never have amplitude by not creating
+    // beams where both ends have that flag...
+    protected bool NeverHasOutputBeam { get; set; }
+
 #nullable enable
     private readonly Dictionary<Directions.Direction, (LaserBeam beam, QuantumComponent? component, PassiveAbsorber? syntheticAbsorber)> _connections = [];
     
@@ -29,11 +34,11 @@ public abstract partial class QuantumComponent : Node2D
         GetTree().CreateTimer(0.1, processInPhysics: true).Timeout += TraceForConnections;
 
         var grabbable = this.Ancestors().OfType<Grabbable>().FirstOrDefault();
-        if (grabbable != null)
-        {
-            grabbable.Grabbed += OnGrabbed;
-            grabbable.PutDown += OnPutDown;
-        }
+        
+        if (grabbable == null) return;
+        
+        grabbable.Grabbed += OnGrabbed;
+        grabbable.PutDown += OnPutDown;
     }
 
     private void OnGrabbed()
@@ -69,6 +74,12 @@ public abstract partial class QuantumComponent : Node2D
     {
         DisconnectInternal(direction);
         otherComponent?.DisconnectInternal(Directions.Reverse(direction));
+
+        // absolutely no need to place empty beams between components that can never emit/transmit/reflect anything
+        if (NeverHasOutputBeam && otherComponent?.NeverHasOutputBeam == true)
+        {
+            return;
+        }
         
         var level = (Level)GetTree().CurrentScene;
         
