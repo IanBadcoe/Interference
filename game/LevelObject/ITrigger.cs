@@ -2,7 +2,7 @@ using Godot;
 
 namespace Interference.LevelObject;
 
-public interface ITriggerable
+public interface ITrigger
 {
     [Signal] public delegate void TriggerChangedEventHandler(bool triggered);
 }

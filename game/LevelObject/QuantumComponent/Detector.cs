@@ -8,7 +8,7 @@ namespace Interference.LevelObject.QuantumComponent;
 
 public partial class Detector
     : Interference.LevelObject.Grabbable, 
-      ITriggerable
+      ITrigger
 {
     [Signal]
     public delegate void TriggerChangedEventHandler(bool triggered);
@@ -74,7 +74,7 @@ public partial class Detector
         IsTriggered_Pending = triggered;
 
         // IsTriggered_Pending allows us to avoid duplicate signals by noting the real last-seen trigger state
-        // but not have IsTriggered change before anyone is told
+        // but not have IsOn change before anyone is told
         //
         // if this is correctly working, then the effect will be that the detector detects reliably and without
         // duplicate notifications, and just takes 1s to respond to changes 

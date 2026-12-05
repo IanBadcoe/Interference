@@ -6,20 +6,22 @@ using MathNet.Numerics;
 
 namespace Interference.LevelObject.QuantumComponent;
 
-public partial class Light : Grabbable
+public partial class Light
+    : Grabbable
+    , ISwitchable
 {
     [Export]
-    public bool IsTriggered
+    public bool IsOn
     {
-        get => IsTriggeredInternal;
+        get => IsOnInternal;
 
         set {
-            IsTriggeredInternal = value;
+            IsOnInternal = value;
             SetModulate();
         }
     }
 
-    bool IsTriggeredInternal;
+    bool IsOnInternal;
 
     public override void _Ready()
     {
@@ -28,20 +30,13 @@ public partial class Light : Grabbable
         SetModulate();
     }
     
-    public void SetTriggered(bool value)
+    public void SetSwitchValue(bool on)
     {
-        IsTriggered = value;
+        IsOn = on;
     }
     
     void SetModulate()
     {
-        if (IsTriggered)
-        {
-            Sprite.Modulate = Colors.Green;
-        }
-        else
-        {
-            Sprite.Modulate = Colors.Red;
-        }
+        Sprite.Modulate = IsOn ? Colors.Green : Colors.Red;
     }
 }

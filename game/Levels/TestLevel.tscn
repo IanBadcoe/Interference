@@ -54,4 +54,4 @@ position = Vector2(-64, 32)
 [node name="Light" parent="." unique_id=1291583694 instance=ExtResource("10_8x8nf")]
 position = Vector2(-32, 0)
 
-[connection signal="TriggerChanged" from="Detector" to="Light" method="SetTriggered"]
+[connection signal="TriggerChanged" from="Detector" to="Light" method="SetSwitchValue"]
