@@ -6,8 +6,13 @@ using MathNet.Numerics;
 
 namespace Interference.LevelObject.QuantumComponent;
 
-public partial class Detector : Triggerable
+public partial class Detector
+    : Interference.LevelObject.Grabbable, 
+      ITriggerable
 {
+    [Signal]
+    public delegate void TriggerChangedEventHandler(bool triggered);
+
     public enum TriggerMode
     {
         AnySignal,
@@ -79,7 +84,7 @@ public partial class Detector : Triggerable
         GetTree().CreateTimer(1).Timeout += () =>
         {
             IsTriggered = IsTriggered_Pending;
-            EmitSignal(Triggerable.SignalName.TriggerChanged, IsTriggered);
+            EmitSignal(SignalName.TriggerChanged, IsTriggered);
         };
     }
 }
