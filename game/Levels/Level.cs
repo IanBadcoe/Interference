@@ -1,14 +1,13 @@
 using Godot;
-using System;
 using System.Collections.Generic;
-using Interference.Code.QuantumMaths;
+using Interference.QuantumMaths;
 
 public partial class Level : Node2D
 {
 	/// <summary>
 	/// All quantum simulation components in the level that need to be part of the quantum state calculation
 	/// </summary>
-	public HashSet<Component> QuantumComponents { get; } = [];
+	public HashSet<QMComponent> QuantumComponents { get; } = [];
 
 	private bool _quantumStateDirty = true;
 	
@@ -21,7 +20,7 @@ public partial class Level : Node2D
 	{
 		if (_quantumStateDirty)
 		{
-			Calculator.Calculate(QuantumComponents);
+			QMCalculator.Calculate(QuantumComponents);
 			_quantumStateDirty = false;
 		}
 	}

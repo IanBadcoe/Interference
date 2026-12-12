@@ -1,6 +1,6 @@
 using System.Numerics;
-using Interference.Code.QuantumMaths;
 using Interference.LevelObject.QuantumComponent;
+using Interference.QuantumMaths;
 
 namespace UnitTests;
 
@@ -9,9 +9,9 @@ public partial class FullMirrorTestOneSidedDiagonal : QuantumComponent
     [Fact]
     public void DoesNotCrashWithNullPorts()
     {
-        foreach (var dir in Directions.DiagonalDirections)
+        foreach (var dir in QMDirections.DiagonalDirections)
         {
-            var mirror = new FullMirror4Tests(dir, Calculator.MirrorType.OneSided);
+            var mirror = new QmcFullMirror4Tests(dir, QMCalculator.MirrorType.OneSided);
 
             Assert.False(mirror.IsConverged());
             mirror.Calculate();
@@ -21,23 +21,23 @@ public partial class FullMirrorTestOneSidedDiagonal : QuantumComponent
     [Fact]
     public void ConvergesWhenCalculated()
     {
-        foreach (var dir in Directions.DiagonalDirections)
+        foreach (var dir in QMDirections.DiagonalDirections)
         {
-            var mirror = new FullMirror4Tests(dir, Calculator.MirrorType.OneSided);
+            var mirror = new QmcFullMirror4Tests(dir, QMCalculator.MirrorType.OneSided);
 
-            var beam_dir = Directions.Add(dir, 1);
-            var beam_dir2 = Directions.Subtract(dir, 1);
+            var beam_dir = QMDirections.Add(dir, 1);
+            var beam_dir2 = QMDirections.Subtract(dir, 1);
 
             foreach (var ortho_dir in new[] { beam_dir, beam_dir2 })
             {
-                var in_beam = new Beam(null, mirror, 1)
+                var in_beam = new QMBeam(null, mirror, 1)
                 {
                     Start = new Complex(3, 4)
                 };
 
                 mirror.InPorts[ortho_dir] = in_beam;
 
-                var out_beam = new Beam(mirror, null, 1);
+                var out_beam = new QMBeam(mirror, null, 1);
                 mirror.OutPorts[ortho_dir] = out_beam;
             }
             
@@ -55,29 +55,29 @@ public partial class FullMirrorTestOneSidedDiagonal : QuantumComponent
     [Fact]
     public void SwapsBeamsOnAdjacentOrthogonalSides()
     {
-        foreach (var dir in Directions.DiagonalDirections)
+        foreach (var dir in QMDirections.DiagonalDirections)
         {
-            var mirror = new FullMirror4Tests(dir, Calculator.MirrorType.OneSided);
+            var mirror = new QmcFullMirror4Tests(dir, QMCalculator.MirrorType.OneSided);
 
-            var beam_dir = Directions.Add(dir, 1);
-            var beam_dir2 = Directions.Subtract(dir, 1);
+            var beam_dir = QMDirections.Add(dir, 1);
+            var beam_dir2 = QMDirections.Subtract(dir, 1);
 
-            var in_beam = new Beam(null, mirror, 1)
+            var in_beam = new QMBeam(null, mirror, 1)
             {
                 Start = new Complex(3, 4)
             };
             mirror.InPorts[beam_dir] = in_beam;
 
-            var in_beam2 = new Beam(null, mirror, 1)
+            var in_beam2 = new QMBeam(null, mirror, 1)
             {
                 Start = new Complex(4, 3)
             };
             mirror.InPorts[beam_dir2] = in_beam2;
 
-            var out_beam = new Beam(mirror, null, 1);
+            var out_beam = new QMBeam(mirror, null, 1);
             mirror.OutPorts[beam_dir] = out_beam;
 
-            var out_beam2 = new Beam(mirror, null, 1);
+            var out_beam2 = new QMBeam(mirror, null, 1);
             mirror.OutPorts[beam_dir2] = out_beam2;
 
 
@@ -101,16 +101,16 @@ public partial class FullMirrorTestOneSidedDiagonal : QuantumComponent
     [Fact]
     public void DoesNotReflectOnOtherSides()
     {
-        foreach (var dir in Directions.DiagonalDirections)
+        foreach (var dir in QMDirections.DiagonalDirections)
         {
-            var mirror = new FullMirror4Tests(dir, Calculator.MirrorType.OneSided);
+            var mirror = new QmcFullMirror4Tests(dir, QMCalculator.MirrorType.OneSided);
 
-            var beam_dir = Directions.Add(dir, 1);
-            var beam_dir2 = Directions.Subtract(dir, 1);
+            var beam_dir = QMDirections.Add(dir, 1);
+            var beam_dir2 = QMDirections.Subtract(dir, 1);
 
-            foreach (var in_dir in Directions.OrthogonalDirections)
+            foreach (var in_dir in QMDirections.OrthogonalDirections)
             {
-                var in_beam = new Beam(null, mirror, 1)
+                var in_beam = new QMBeam(null, mirror, 1)
                 {
                     Start = new Complex(3, 4)
                 };
@@ -119,9 +119,9 @@ public partial class FullMirrorTestOneSidedDiagonal : QuantumComponent
             }
 
             foreach (var bad_dir in
-                     Directions.OrthogonalDirections.Where(x => x != beam_dir && x != beam_dir2))
+                     QMDirections.OrthogonalDirections.Where(x => x != beam_dir && x != beam_dir2))
             {
-                mirror.OutPorts[bad_dir] = new Beam(mirror, null, 1);
+                mirror.OutPorts[bad_dir] = new QMBeam(mirror, null, 1);
             }
 
             // for the moment we chose a mirror design which phase-shifts the rear and not the front
@@ -131,7 +131,7 @@ public partial class FullMirrorTestOneSidedDiagonal : QuantumComponent
 
             mirror.Calculate();
             foreach (var bad_dir in
-                     Directions.OrthogonalDirections.Where(x => x != beam_dir && x != beam_dir2))
+                     QMDirections.OrthogonalDirections.Where(x => x != beam_dir && x != beam_dir2))
             {
                 Assert.Equal(mirror.OutPorts[bad_dir].Start, new Complex());
             }

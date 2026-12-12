@@ -1,5 +1,5 @@
 using System.Numerics;
-using Interference.Code.QuantumMaths;
+using Interference.QuantumMaths;
 
 namespace UnitTests;
 
@@ -8,9 +8,9 @@ public class FullMirrorTest_OneSidedOrthogonal
     [Fact]
     public void DoesNotCrashWithNullPorts()
     {
-        foreach (var dir in Directions.OrthogonalDirections)
+        foreach (var dir in QMDirections.OrthogonalDirections)
         {
-            var mirror = new FullMirror4Tests(dir, Calculator.MirrorType.OneSided);
+            var mirror = new QmcFullMirror4Tests(dir, QMCalculator.MirrorType.OneSided);
 
             Assert.False(mirror.IsConverged());
             mirror.Calculate();
@@ -20,17 +20,17 @@ public class FullMirrorTest_OneSidedOrthogonal
     [Fact]
     public void ConvergesWhenCalculated()
     {
-        foreach (var dir in Directions.OrthogonalDirections)
+        foreach (var dir in QMDirections.OrthogonalDirections)
         {
-            var mirror = new FullMirror4Tests(dir, Calculator.MirrorType.OneSided);
+            var mirror = new QmcFullMirror4Tests(dir, QMCalculator.MirrorType.OneSided);
 
-            var in_beam = new Beam(null, mirror, 1)
+            var in_beam = new QMBeam(null, mirror, 1)
             {
                 Start = new Complex(3, 4)
             };
             mirror.InPorts[dir] = in_beam;
 
-            var out_beam = new Beam(mirror, null, 1);
+            var out_beam = new QMBeam(mirror, null, 1);
             mirror.OutPorts[dir] = out_beam;
 
             var passes = 0;
@@ -47,17 +47,17 @@ public class FullMirrorTest_OneSidedOrthogonal
     [Fact]
     public void ReflectsOnTheSideItFaces()
     {
-        foreach (var dir in Directions.OrthogonalDirections)
+        foreach (var dir in QMDirections.OrthogonalDirections)
         {
-            var mirror = new FullMirror4Tests(dir, Calculator.MirrorType.OneSided);
+            var mirror = new QmcFullMirror4Tests(dir, QMCalculator.MirrorType.OneSided);
 
-            var in_beam = new Beam(null, mirror, 1)
+            var in_beam = new QMBeam(null, mirror, 1)
             {
                 Start = new Complex(3, 4)
             };
             mirror.InPorts[dir] = in_beam;
 
-            var out_beam = new Beam(mirror, null, 1);
+            var out_beam = new QMBeam(mirror, null, 1);
             mirror.OutPorts[dir] = out_beam;
             
             // for the moment we chose a mirror design which phase-shifts the rear and not the front
@@ -76,13 +76,13 @@ public class FullMirrorTest_OneSidedOrthogonal
     [Fact]
     public void DoesNotReflectOnSidesItDoesNotFace()
     {
-        foreach (var dir in Directions.OrthogonalDirections)
+        foreach (var dir in QMDirections.OrthogonalDirections)
         {
-            var mirror = new FullMirror4Tests(dir, Calculator.MirrorType.OneSided);
+            var mirror = new QmcFullMirror4Tests(dir, QMCalculator.MirrorType.OneSided);
 
-            foreach(var in_dir in Directions.OrthogonalDirections)
+            foreach(var in_dir in QMDirections.OrthogonalDirections)
             {
-                var in_beam = new Beam(null, mirror, 1)
+                var in_beam = new QMBeam(null, mirror, 1)
                 {
                     Start = new Complex(3, 4)
                 };
@@ -90,13 +90,13 @@ public class FullMirrorTest_OneSidedOrthogonal
                 mirror.InPorts[in_dir] = in_beam;
             }
 
-            foreach (var bad_dir in Directions.OrthogonalDirections.Where(x => x != dir))
+            foreach (var bad_dir in QMDirections.OrthogonalDirections.Where(x => x != dir))
             {
-                mirror.OutPorts[bad_dir] = new Beam(mirror, null, 1);
+                mirror.OutPorts[bad_dir] = new QMBeam(mirror, null, 1);
             }
             
             mirror.Calculate();
-            foreach (var bad_dir in Directions.OrthogonalDirections.Where(x => x != dir))
+            foreach (var bad_dir in QMDirections.OrthogonalDirections.Where(x => x != dir))
             {
                 Assert.Equal(mirror.OutPorts[bad_dir].Start, new Complex());
             }

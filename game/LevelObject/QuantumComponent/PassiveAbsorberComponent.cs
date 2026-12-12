@@ -1,5 +1,4 @@
-using System.Transactions;
-using Interference.Code.QuantumMaths.Components;
+using Interference.QuantumMaths.QMComponents;
 
 namespace Interference.LevelObject.QuantumComponent;
 
@@ -17,7 +16,7 @@ public partial class PassiveAbsorberComponent : QuantumComponent
     
     public override void _Ready()
     {
-        Component = new PassiveAbsorber();
+        QmComponent = new QMCPassiveAbsorber();
         base._Ready();
     }
 }

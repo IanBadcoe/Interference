@@ -1,17 +1,17 @@
 using Godot;
-using Interference.Code.QuantumMaths;
-using Interference.Code.QuantumMaths.Components;
+using Interference.QuantumMaths;
+using Interference.QuantumMaths.QMComponents;
 
 namespace Interference.LevelObject.QuantumComponent;
 
 public partial class MirrorComponent : QuantumComponent
 {
     [Export]
-    private Calculator.MirrorType MirrorType { get; set; }
+    private QMCalculator.MirrorType MirrorType { get; set; }
     
     public override void _Ready()
     {
-        Component = new FullMirror(Quantum.FromGodotAngleDegrees(GetGlobalRotation()), MirrorType);
+        QmComponent = new QMCFullMirror(Quantum.FromGodotAngleDegrees(GetGlobalRotation()), MirrorType);
         base._Ready();
     }
 }

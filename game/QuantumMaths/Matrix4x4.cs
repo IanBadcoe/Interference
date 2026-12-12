@@ -1,7 +1,7 @@
 using System.Numerics;
 using MathNet.Numerics.LinearAlgebra;
 
-namespace Interference.Code.QuantumMaths;
+namespace Interference.QuantumMaths;
 
 using Matrix = Matrix<Complex>;
 
@@ -36,9 +36,9 @@ public class Matrix4x4
         return new(lhs.Matrix - rhs.Matrix);
     }
 
-    public static State operator *(Matrix4x4 lhs, State rhs)
+    public static QMState operator *(Matrix4x4 lhs, QMState rhs)
     {
-        return new State(lhs.Matrix * rhs.Vector);
+        return new QMState(lhs.Matrix * rhs.Vector);
     }
 
     public static Matrix4x4 operator *(Matrix4x4 lhs, Complex rhs)

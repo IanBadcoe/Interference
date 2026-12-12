@@ -5,9 +5,9 @@ using System.Numerics;
 using Godot;
 using MathNet.Numerics;
 
-namespace Interference.Code.QuantumMaths;
+namespace Interference.QuantumMaths;
 
-public static class Calculator
+public static class QMCalculator
 {
     public const int MAX_PASSES = 1000;
 
@@ -23,7 +23,7 @@ public static class Calculator
         TwoSided
     }
 
-    public static int Calculate(ICollection<Component> components, int max_passes = MAX_PASSES)
+    public static int Calculate(ICollection<QMComponent> components, int max_passes = MAX_PASSES)
     {
         var count = 0;
         while(!CalculationStep(components) && count < max_passes)
@@ -33,7 +33,7 @@ public static class Calculator
     }
 
     // useful to be able to investigate the convergence process
-    public static bool CalculationStep(ICollection<Component> components)
+    public static bool CalculationStep(ICollection<QMComponent> components)
     {
         foreach (var comp in components)
         {
@@ -43,7 +43,7 @@ public static class Calculator
         return components.All(x => x.IsConverged());
     }
 
-    private static bool CalculateComponentStep(Component comp)
+    private static bool CalculateComponentStep(QMComponent comp)
     {
 
         return comp.IsConverged();
@@ -79,62 +79,62 @@ public static class Calculator
     
     // opposite pairs, such as NE and SW are equivalent if TwoSided is also set
     // otherwise, we only reflect *to/from* the direction given here
-    public static Matrix4x4 BuildMirrorMatrix(Directions.Direction direction, Calculator.MirrorType type)
+    public static Matrix4x4 BuildMirrorMatrix(QMDirections.Direction direction, QMCalculator.MirrorType type)
     {
         // array rows and columns are in the order E, N, W, S...
 
         var values = direction switch
         {
-            Directions.Direction.E => new Complex[,]
+            QMDirections.Direction.E => new Complex[,]
             {
                 { Complex.One, Complex.Zero, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero }
             },
-            Directions.Direction.NE => new Complex[,]
+            QMDirections.Direction.NE => new Complex[,]
             {
                 { Complex.Zero, Complex.One, Complex.Zero, Complex.Zero },
                 { Complex.One, Complex.Zero, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero }
             },
-            Directions.Direction.N => new Complex[,]
+            QMDirections.Direction.N => new Complex[,]
             {
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.One, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero }
             },
-            Directions.Direction.NW => new Complex[,]
+            QMDirections.Direction.NW => new Complex[,]
             {
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.One, Complex.Zero },
                 { Complex.Zero, Complex.One, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero }
             },
-            Directions.Direction.W => new Complex[,]
+            QMDirections.Direction.W => new Complex[,]
             {
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.One, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero }
             },
-            Directions.Direction.SW => new Complex[,]
+            QMDirections.Direction.SW => new Complex[,]
             {
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.One },
                 { Complex.Zero, Complex.Zero, Complex.One, Complex.Zero }
             },
-            Directions.Direction.S => new Complex[,]
+            QMDirections.Direction.S => new Complex[,]
             {
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.One }
             },
-            Directions.Direction.SE => new Complex[,]
+            QMDirections.Direction.SE => new Complex[,]
             {
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.One },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero },
@@ -146,20 +146,20 @@ public static class Calculator
 
         var ret = new Matrix4x4(values);
 
-        if (type == Calculator.MirrorType.TwoSided)
+        if (type == QMCalculator.MirrorType.TwoSided)
         {
-            ret -= BuildMirrorMatrix(Directions.Reverse(direction), Calculator.MirrorType.OneSided);
+            ret -= BuildMirrorMatrix(QMDirections.Reverse(direction), QMCalculator.MirrorType.OneSided);
         }
 
         return ret;
     }
 
-    public static Matrix4x4 BuildSplitterMatrix(Directions.Direction direction, BeamSplitterType type)
+    public static Matrix4x4 BuildSplitterMatrix(QMDirections.Direction direction, BeamSplitterType type)
     {
         switch(type)
         {
             case BeamSplitterType.HalfSilveredMirror:
-                return (BuildMirrorMatrix(direction, Calculator.MirrorType.TwoSided)
+                return (BuildMirrorMatrix(direction, QMCalculator.MirrorType.TwoSided)
                         + BuildTransmissionMatrix()) / Mathf.Sqrt2;
             case BeamSplitterType.PrismCube:
                 return BuildPrismCubeSplitterMatrix(direction);
@@ -168,38 +168,38 @@ public static class Calculator
         }
     }
 
-    static Matrix4x4 BuildPrismCubeSplitterMatrix(Directions.Direction direction)
+    static Matrix4x4 BuildPrismCubeSplitterMatrix(QMDirections.Direction direction)
     {
         // complete 180 degree symmetry
         if ((int)direction > 3)
         {
-            direction = Directions.Subtract(direction, 4);
+            direction = QMDirections.Subtract(direction, 4);
         }
 
         Complex[,] values = direction switch
         {
-            Directions.Direction.E => new[,]
+            QMDirections.Direction.E => new[,]
             {
                 { Complex.ImaginaryOne, Complex.Zero, Complex.One, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero },
                 { Complex.One, Complex.Zero, Complex.ImaginaryOne, Complex.Zero },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero }
             },
-            Directions.Direction.NE => new[,]
+            QMDirections.Direction.NE => new[,]
             {
                 { Complex.Zero, Complex.ImaginaryOne, Complex.One, Complex.Zero },
                 { Complex.ImaginaryOne, Complex.Zero, Complex.Zero, Complex.One },
                 { Complex.One, Complex.Zero, Complex.Zero, Complex.ImaginaryOne },
                 { Complex.Zero, Complex.One, Complex.ImaginaryOne, Complex.Zero }
             },
-            Directions.Direction.N => new[,]
+            QMDirections.Direction.N => new[,]
             {
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.ImaginaryOne, Complex.Zero, Complex.One },
                 { Complex.Zero, Complex.Zero, Complex.Zero, Complex.Zero },
                 { Complex.Zero, Complex.One, Complex.Zero, Complex.ImaginaryOne }
             },
-            Directions.Direction.NW => new[,]
+            QMDirections.Direction.NW => new[,]
             {
                 { Complex.Zero, Complex.Zero, Complex.One, Complex.ImaginaryOne },
                 { Complex.Zero, Complex.Zero, Complex.ImaginaryOne, Complex.One },

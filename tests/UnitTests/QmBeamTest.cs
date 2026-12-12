@@ -1,18 +1,18 @@
 using System.Numerics;
-using Interference.Code.QuantumMaths;
+using Interference.QuantumMaths;
 
 namespace UnitTests;
 
-public class BeamTest
+public class QmBeamTest
 {
-    readonly ComplexToleranceComparer Tol = new();
+    readonly QMComplexToleranceComparer Tol = new();
     
     [Fact]
     public void IntegerLengthBeamsDoNotShiftPhases()
     {
         // length is in wavelengths, so any integer should give zero phase-shift
         {
-            var beam = new Beam(null, null, 1)
+            var beam = new QMBeam(null, null, 1)
             {
                 Start = new(3, 4)
             };
@@ -24,7 +24,7 @@ public class BeamTest
         }
 
         {
-            var beam = new Beam(null, null, 2)
+            var beam = new QMBeam(null, null, 2)
             {
                 Start = new(3, 4)
             };
@@ -33,7 +33,7 @@ public class BeamTest
         }
                 
         {
-            var beam = new Beam(null, null, 27213)
+            var beam = new QMBeam(null, null, 27213)
             {
                 Start = new(3, 4)
             };
@@ -48,7 +48,7 @@ public class BeamTest
         // length is in wavelengths, so any integer should give zero phase-shift
         // and the direction of any shift is clockwise (-ve) because we are *retarding* the wave
         {
-            var beam = new Beam(null, null, 0.25f)
+            var beam = new QMBeam(null, null, 0.25f)
             {
                 Start = new(1, 0)
             }; // 1/4 wavelength => 1/4 turn anticlockwise => Pi/2 degrees
@@ -60,7 +60,7 @@ public class BeamTest
         }
         
         {
-            var beam = new Beam(null, null, 7.25f)
+            var beam = new QMBeam(null, null, 7.25f)
             {
                 Start = new(1, 0)
             }; // 1/4 wavelength => 1/4 turn anticlockwise => Pi/2 degrees
@@ -73,7 +73,7 @@ public class BeamTest
     public void LengthWithHalfFractionalComponentShiftPhaseOneEightyDegrees()
     {
         {
-            var beam = new Beam(null, null, 0.5f)
+            var beam = new QMBeam(null, null, 0.5f)
             {
                 Start = new(1, 0)
             }; // 1/2 wavelength => 1/2 turn anticlockwise => Pi degrees
@@ -85,7 +85,7 @@ public class BeamTest
         }
         
         {
-            var beam = new Beam(null, null, 6.5f)
+            var beam = new QMBeam(null, null, 6.5f)
             {
                 Start = new(1, 0)
             }; // 1/2 wavelength => 1/2 turn anticlockwise => Pi degrees
@@ -98,7 +98,7 @@ public class BeamTest
     public void LengthWithThreeQuartersFractionalComponentShiftPhaseForwardNinetyDegrees()
     {
         {
-            var beam = new Beam(null, null, 0.75f)
+            var beam = new QMBeam(null, null, 0.75f)
             {
                 Start = new(1, 0)
             };                     // 3/4 wavelength => 3/4 turn anticlockwise => 3*Pi/2 degrees
@@ -110,7 +110,7 @@ public class BeamTest
         }    
         
         {
-            var beam = new Beam(null, null, 1.75f)
+            var beam = new QMBeam(null, null, 1.75f)
             {
                 Start = new(1, 0)
             };                     // 3/4 wavelength => 3/4 turn anticlockwise => 3*Pi/2 degrees

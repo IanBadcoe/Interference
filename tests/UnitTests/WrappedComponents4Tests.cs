@@ -1,24 +1,24 @@
 using System.Numerics;
-using Interference.Code.QuantumMaths;
-using Interference.Code.QuantumMaths.Components;
+using Interference.QuantumMaths;
+using Interference.QuantumMaths.QMComponents;
 
 namespace UnitTests;
 
-using PortsDict = System.Collections.Generic.Dictionary<Directions.Direction, Beam>;
+using PortsDict = System.Collections.Generic.Dictionary<QMDirections.Direction, QMBeam>;
 
-internal class BeamSource4Tests(Directions.Direction direction, Complex state) : BeamSource(direction, state)
+internal class QmcBeamSource4Tests(QMDirections.Direction direction, Complex state) : QMCBeamSource(direction, state)
 {
     public new PortsDict InPorts => InPortsInner;
     public new PortsDict OutPorts => OutPortsInner;
 }
 
-internal class BeamSplitter4Tests(Directions.Direction direction) : BeamSplitter(direction, Calculator.BeamSplitterType.HalfSilveredMirror)
+internal class QmcBeamSplitter4Tests(QMDirections.Direction direction) : QMCBeamSplitter(direction, QMCalculator.BeamSplitterType.HalfSilveredMirror)
 {
     public new PortsDict InPorts => InPortsInner;
     public new PortsDict OutPorts => OutPortsInner;
 }
 
-internal class FullMirror4Tests(Directions.Direction direction, Calculator.MirrorType type) : FullMirror(direction, type)
+internal class QmcFullMirror4Tests(QMDirections.Direction direction, QMCalculator.MirrorType type) : QMCFullMirror(direction, type)
 {
     public new PortsDict InPorts => InPortsInner;
     public new PortsDict OutPorts => OutPortsInner;

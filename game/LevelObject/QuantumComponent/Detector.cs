@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 using Godot;
-using Interference.Code.QuantumMaths;
+using Interference.QuantumMaths;
 using MathNet.Numerics;
 
 namespace Interference.LevelObject.QuantumComponent;
@@ -58,13 +58,13 @@ public partial class Detector
 
     void CheckTriggered()
     {
-        var observed = Component.Component.InAmplitudes[Component.Component.Direction];
+        var observed = Component.QmComponent.InAmplitudes[Component.QmComponent.Direction];
 
         var triggered = MyTriggerMode switch
         {
             TriggerMode.AnySignal => observed.Magnitude > MatchThreshold,
             TriggerMode.MatchAmplitude => Mathf.Abs(TriggerAmplitude - observed.Magnitude) < MatchThreshold,
-            TriggerMode.MatchAmplitudeAndPhase => Calculator.ComplexEquality(TriggerValue, observed, 0.001f),
+            TriggerMode.MatchAmplitudeAndPhase => QMCalculator.ComplexEquality(TriggerValue, observed, 0.001f),
             TriggerMode.AmplitudeAbove => observed.MagnitudeSquared() > TriggerAmplitude * TriggerAmplitude,
             _ => throw new ArgumentOutOfRangeException()
         };

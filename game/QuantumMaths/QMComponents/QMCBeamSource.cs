@@ -1,9 +1,9 @@
 using System.Numerics;
 
-namespace Interference.Code.QuantumMaths.Components;
+namespace Interference.QuantumMaths.QMComponents;
 
-public class BeamSource(Directions.Direction direction, Complex state, string name = "anon source")
-    : Component(direction, name)
+public class QMCBeamSource(QMDirections.Direction direction, Complex state, string name = "anon source")
+    : QMComponent(direction, name)
 {
     public Complex State { get; private init; } = state;
 

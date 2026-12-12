@@ -1,12 +1,11 @@
-
 using System.Collections.Generic;
 using System.Numerics;
 using Godot_Util;
 using MNL = MathNet.Numerics.LinearAlgebra;
 
-namespace Interference.Code.QuantumMaths;
+namespace Interference.QuantumMaths;
 
-public class State
+public class QMState
 {
     MNL.Vector<Complex> InternalVector;
 
@@ -17,7 +16,7 @@ public class State
     public Complex W => InternalVector[2];
     public Complex S => InternalVector[3];
 
-    public State(Complex e = default, Complex n = default,
+    public QMState(Complex e = default, Complex n = default,
                  Complex w = default, Complex s = default)
     {
         InternalVector = MNL.Vector<Complex>.Build.Dense(4);
@@ -28,7 +27,7 @@ public class State
         InternalVector[3] = s;
     }
 
-    public State(IEnumerable<Complex> values)
+    public QMState(IEnumerable<Complex> values)
     {
         InternalVector = MNL.Vector<Complex>.Build.Dense(4);
 
@@ -42,16 +41,16 @@ public class State
         Util.Assert(idx == 4);
     }
 
-    public State(MNL.Vector<Complex> old)
+    public QMState(MNL.Vector<Complex> old)
     {
         InternalVector = old.Clone();
     }
 
     public Complex this[int idx] => InternalVector[idx];
 
-    public Complex this[Directions.Direction dir] => this[(int)dir / 2];
+    public Complex this[QMDirections.Direction dir] => this[(int)dir / 2];
 
-    public static State operator +(State lhs, State rhs)
+    public static QMState operator +(QMState lhs, QMState rhs)
     {
         return new(lhs.InternalVector + rhs.InternalVector);
     }

@@ -1,6 +1,6 @@
 using System.Numerics;
-using Interference.Code.QuantumMaths;
-using Interference.Code.QuantumMaths.Components;
+using Interference.QuantumMaths;
+using Interference.QuantumMaths.QMComponents;
 
 namespace UnitTests;
 
@@ -8,20 +8,20 @@ public class CalculationTest
 {
     // if we converge to one part in a thousand on component inputs
     // there's a leeway for a little more imprecision on component outputs
-    readonly ComplexToleranceComparer Tol = new(ComplexToleranceComparer.DEFAULT_TOLERANCE * 1.1f);
+    readonly QMComplexToleranceComparer Tol = new(QMComplexToleranceComparer.DEFAULT_TOLERANCE * 1.1f);
 
     [Fact]
     public void ASingleBeamConnectingTwoComponentsConverges()
     {
         // [source]=-----\
         var amplitude = new Complex(3, 4);
-        var source = new BeamSource(Directions.Direction.E, amplitude);
-        var target = new FullMirror(Directions.Direction.NW, Calculator.MirrorType.TwoSided);
-        source.Connect(target, Directions.Direction.E, 1);
+        var source = new QMCBeamSource(QMDirections.Direction.E, amplitude);
+        var target = new QMCFullMirror(QMDirections.Direction.NW, QMCalculator.MirrorType.TwoSided);
+        source.Connect(target, QMDirections.Direction.E, 1);
 
-        Calculator.Calculate([source, target]);
+        QMCalculator.Calculate([source, target]);
 
-        Assert.Equal(target.InPorts[Directions.Direction.W].Start, amplitude);
+        Assert.Equal(target.InPorts[QMDirections.Direction.W].Start, amplitude);
     }
 
     [Fact]
@@ -34,16 +34,16 @@ public class CalculationTest
 
         var amplitude = new Complex(3, 4);
 
-        var source = new BeamSource(Directions.Direction.E, amplitude);
-        var mirror = new FullMirror(Directions.Direction.NW, Calculator.MirrorType.TwoSided);
-        var absorber = new PassiveAbsorber();
+        var source = new QMCBeamSource(QMDirections.Direction.E, amplitude);
+        var mirror = new QMCFullMirror(QMDirections.Direction.NW, QMCalculator.MirrorType.TwoSided);
+        var absorber = new QMCPassiveAbsorber();
 
-        source.Connect(mirror, Directions.Direction.E, 1);
-        mirror.Connect(absorber, Directions.Direction.N, 1);
+        source.Connect(mirror, QMDirections.Direction.E, 1);
+        mirror.Connect(absorber, QMDirections.Direction.N, 1);
 
-        Calculator.Calculate([source, mirror, absorber]);
+        QMCalculator.Calculate([source, mirror, absorber]);
 
-        Assert.Equal(absorber.InPorts[Directions.Direction.S].Start, amplitude);
+        Assert.Equal(absorber.InPorts[QMDirections.Direction.S].Start, amplitude);
     }
 
     [Fact]
@@ -70,29 +70,29 @@ public class CalculationTest
         //                            ----- mirror3
 
         foreach (var splitter_type in new[]
-                     { Calculator.BeamSplitterType.HalfSilveredMirror, Calculator.BeamSplitterType.PrismCube })
+                     { QMCalculator.BeamSplitterType.HalfSilveredMirror, QMCalculator.BeamSplitterType.PrismCube })
         {
-            foreach (var splitter_dir in Directions.DiagonalDirections)
+            foreach (var splitter_dir in QMDirections.DiagonalDirections)
             {
-                var f_dir = Directions.Add(splitter_dir, 3);
-                var b_dir = Directions.Subtract(splitter_dir, 1);
-                var sideways_f_dir = Directions.Subtract(splitter_dir, 3);
-                var sideways_b_dir = Directions.Add(splitter_dir, 1);
+                var f_dir = QMDirections.Add(splitter_dir, 3);
+                var b_dir = QMDirections.Subtract(splitter_dir, 1);
+                var sideways_f_dir = QMDirections.Subtract(splitter_dir, 3);
+                var sideways_b_dir = QMDirections.Add(splitter_dir, 1);
 
-                var source = new BeamSource(f_dir, Complex.One);
-                var splitter = new BeamSplitter(splitter_dir, splitter_type);
-                var mirror1 = new FullMirror(sideways_b_dir, Calculator.MirrorType.OneSided, "m1");
-                var mirror2 = new FullMirror(b_dir, Calculator.MirrorType.OneSided, "m2");
-                var mirror3 = new FullMirror(sideways_f_dir, Calculator.MirrorType.OneSided, "m3");
+                var source = new QMCBeamSource(f_dir, Complex.One);
+                var splitter = new QMCBeamSplitter(splitter_dir, splitter_type);
+                var mirror1 = new QMCFullMirror(sideways_b_dir, QMCalculator.MirrorType.OneSided, "m1");
+                var mirror2 = new QMCFullMirror(b_dir, QMCalculator.MirrorType.OneSided, "m2");
+                var mirror3 = new QMCFullMirror(sideways_f_dir, QMCalculator.MirrorType.OneSided, "m3");
 
                 splitter.Connect(source, b_dir, 1);
                 splitter.Connect(mirror1, sideways_f_dir, 1);
                 splitter.Connect(mirror2, f_dir, 1);
                 splitter.Connect(mirror3, sideways_b_dir, 1);
 
-                var passes = Calculator.Calculate([source, splitter, mirror1, mirror2, mirror3]);
+                var passes = QMCalculator.Calculate([source, splitter, mirror1, mirror2, mirror3]);
 
-                Assert.True(passes < Calculator.MAX_PASSES);
+                Assert.True(passes < QMCalculator.MAX_PASSES);
 
                 // this is the only way out, if we have converged, we need ultimately to have come this way
                 Assert.Equal(1, source.InAmplitudes[f_dir].Magnitude, 1e-3);
@@ -138,21 +138,21 @@ public class CalculationTest
         //                                      \                               /
 
         foreach (var splitter_type in new[]
-                     { Calculator.BeamSplitterType.HalfSilveredMirror, Calculator.BeamSplitterType.PrismCube })
+                     { QMCalculator.BeamSplitterType.HalfSilveredMirror, QMCalculator.BeamSplitterType.PrismCube })
         {
-            foreach (var splitter_dir in Directions.DiagonalDirections)
+            foreach (var splitter_dir in QMDirections.DiagonalDirections)
             {
-                var reflect_dir = Directions.Subtract(splitter_dir, 1);
-                var transmit_dir = Directions.Subtract(splitter_dir, 3);
-                var loop_dir = Directions.Add(splitter_dir, 3);
-                var in_dir = Directions.Add(splitter_dir, 1);
+                var reflect_dir = QMDirections.Subtract(splitter_dir, 1);
+                var transmit_dir = QMDirections.Subtract(splitter_dir, 3);
+                var loop_dir = QMDirections.Add(splitter_dir, 3);
+                var in_dir = QMDirections.Add(splitter_dir, 1);
 
-                var source = new BeamSource(transmit_dir, Complex.One);
-                var splitter = new BeamSplitter(splitter_dir, splitter_type);
-                var m1 = new FullMirror(Directions.Add(splitter_dir, 2), Calculator.MirrorType.OneSided);
-                var m2 = new FullMirror(splitter_dir, Calculator.MirrorType.OneSided);
-                var m3 = new FullMirror(Directions.Add(splitter_dir, -2), Calculator.MirrorType.OneSided);
-                var dest = new PassiveAbsorber();
+                var source = new QMCBeamSource(transmit_dir, Complex.One);
+                var splitter = new QMCBeamSplitter(splitter_dir, splitter_type);
+                var m1 = new QMCFullMirror(QMDirections.Add(splitter_dir, 2), QMCalculator.MirrorType.OneSided);
+                var m2 = new QMCFullMirror(splitter_dir, QMCalculator.MirrorType.OneSided);
+                var m3 = new QMCFullMirror(QMDirections.Add(splitter_dir, -2), QMCalculator.MirrorType.OneSided);
+                var dest = new QMCPassiveAbsorber();
 
                 splitter.Connect(source, in_dir, 1);
                 splitter.Connect(m1, transmit_dir, 1);
@@ -163,9 +163,9 @@ public class CalculationTest
 
                 m2.Connect(m3, in_dir, 1);
 
-                var passes = Calculator.Calculate([source, splitter, m1, m2, m3, dest]);
+                var passes = QMCalculator.Calculate([source, splitter, m1, m2, m3, dest]);
 
-                Assert.True(passes < Calculator.MAX_PASSES);
+                Assert.True(passes < QMCalculator.MAX_PASSES);
 
                 Assert.Equal(dest.InAmplitudes[loop_dir].Magnitude, Complex.One, Tol);
             }
@@ -200,39 +200,39 @@ public class CalculationTest
         // see ASimpleLoopOfMirrorsConverges for the names of the directions
 
         foreach (var splitter_type in new[]
-                     { Calculator.BeamSplitterType.HalfSilveredMirror, Calculator.BeamSplitterType.PrismCube })
+                     { QMCalculator.BeamSplitterType.HalfSilveredMirror, QMCalculator.BeamSplitterType.PrismCube })
         {
-            foreach (var dir in Directions.DiagonalDirections) // rotate the whole apparatus
+            foreach (var dir in QMDirections.DiagonalDirections) // rotate the whole apparatus
             {
-                var reflect_dir = Directions.Subtract(dir, 1);
-                var transmit_dir = Directions.Subtract(dir, 3);
-                var loop_dir = Directions.Add(dir, 3);
-                var in_dir = Directions.Add(dir, 1);
+                var reflect_dir = QMDirections.Subtract(dir, 1);
+                var transmit_dir = QMDirections.Subtract(dir, 3);
+                var loop_dir = QMDirections.Add(dir, 3);
+                var in_dir = QMDirections.Add(dir, 1);
 
-                var source = new BeamSource(transmit_dir, Complex.One);
-                var dest = new PassiveAbsorber();
+                var source = new QMCBeamSource(transmit_dir, Complex.One);
+                var dest = new QMCPassiveAbsorber();
 
                 foreach (var splitter_rot in new[] { 0, 2, 4, 6 })
                 {
-                    var splitter = new BeamSplitter(
-                        Directions.Add(dir, splitter_rot),
+                    var splitter = new QMCBeamSplitter(
+                        QMDirections.Add(dir, splitter_rot),
                         splitter_type
                     );
 
                     foreach (var m1_flip in new[] { 0, 4 })
                     {
-                        var m1 = new FullMirror(Directions.Add(dir, 2 + m1_flip),
-                            Calculator.MirrorType.TwoSided, "m1");
+                        var m1 = new QMCFullMirror(QMDirections.Add(dir, 2 + m1_flip),
+                            QMCalculator.MirrorType.TwoSided, "m1");
 
                         foreach (var m2_flip in new[] { 0, 4 })
                         {
-                            var m2 = new FullMirror(Directions.Add(dir, m2_flip),
-                                Calculator.MirrorType.TwoSided, "m2");
+                            var m2 = new QMCFullMirror(QMDirections.Add(dir, m2_flip),
+                                QMCalculator.MirrorType.TwoSided, "m2");
 
                             foreach (var m3_flip in new[] { 0, 4 })
                             {
-                                var m3 = new FullMirror(Directions.Add(dir, m3_flip - 2),
-                                    Calculator.MirrorType.TwoSided, "m3");
+                                var m3 = new QMCFullMirror(QMDirections.Add(dir, m3_flip - 2),
+                                    QMCalculator.MirrorType.TwoSided, "m3");
 
                                 splitter.Connect(source, in_dir, 1);
                                 splitter.Connect(m1, transmit_dir, 1);
@@ -243,9 +243,9 @@ public class CalculationTest
 
                                 m2.Connect(m3, in_dir, 1);
 
-                                var passes = Calculator.Calculate([source, splitter, m1, m2, m3, dest]);
+                                var passes = QMCalculator.Calculate([source, splitter, m1, m2, m3, dest]);
 
-                                Assert.True(passes < Calculator.MAX_PASSES);
+                                Assert.True(passes < QMCalculator.MAX_PASSES);
 
                                 // var dest_mag = dest.InAmplitudes[loop_dir].Magnitude;
                                 // var source_mag = source.InAmplitudes[transmit_dir].Magnitude;
@@ -268,23 +268,23 @@ public class CalculationTest
     [Fact]
     public void ChainsOfPerpendicularSplittersConverge()
     {
-        foreach (var dir in Directions.OrthogonalDirections) // rotate the whole apparatus
+        foreach (var dir in QMDirections.OrthogonalDirections) // rotate the whole apparatus
         {
-            var source = new BeamSource(dir, Complex.One);
-            var dest = new PassiveAbsorber();
+            var source = new QMCBeamSource(dir, Complex.One);
+            var dest = new QMCPassiveAbsorber();
 
             foreach (var splitter_type in new[]
-                         { Calculator.BeamSplitterType.HalfSilveredMirror, Calculator.BeamSplitterType.PrismCube })
+                         { QMCalculator.BeamSplitterType.HalfSilveredMirror, QMCalculator.BeamSplitterType.PrismCube })
             {
                 for (var chain_len = 2; chain_len < 10; chain_len++)
                 {
-                    List<Component> comps = [source];
+                    List<QMComponent> comps = [source];
 
-                    Component curr = source;
+                    QMComponent curr = source;
 
                     for (var i = 0; i < chain_len; i++)
                     {
-                        var splitter = new BeamSplitter(dir, splitter_type, $"splitter{i}");
+                        var splitter = new QMCBeamSplitter(dir, splitter_type, $"splitter{i}");
                         comps.Add(splitter);
                         curr.Connect(splitter, dir, 1);
                         curr = splitter;
@@ -293,9 +293,9 @@ public class CalculationTest
                     comps.Add(dest);
                     curr.Connect(dest, dir, 1);
 
-                    var passes = Calculator.Calculate(comps);
+                    var passes = QMCalculator.Calculate(comps);
 
-                    Assert.True(passes < Calculator.MAX_PASSES);
+                    Assert.True(passes < QMCalculator.MAX_PASSES);
                     
 //                    Debug.WriteLine($"{chain_len}:{passes}");
                 }
@@ -306,23 +306,23 @@ public class CalculationTest
     // [Fact]
     // public void ChainsOfPerpendicularSplittersExamineConvergence()
     // {
-    //     foreach (var dir in Directions.OrthogonalDirections) // rotate the whole apparatus
+    //     foreach (var dir in QMDirections.OrthogonalDirections) // rotate the whole apparatus
     //     {
-    //         var source = new BeamSource(dir, Complex.One);
-    //         var dest = new PassiveAbsorber();
+    //         var source = new QMCBeamSource(dir, Complex.One);
+    //         var dest = new QMCPassiveAbsorber();
     //
     //         foreach (var splitter_type in new[]
-    //                      { Calculator.BeamSplitterType.HalfSilveredMirror, Calculator.BeamSplitterType.PrismCube })
+    //                      { QMCalculator.BeamSplitterType.HalfSilveredMirror, QMCalculator.BeamSplitterType.PrismCube })
     //         {
     //             for (var chain_len = 2; chain_len < 10; chain_len++)
     //             {
-    //                 List<Component> comps = [source];
+    //                 List<QMComponent> comps = [source];
     //
-    //                 Component curr = source;
+    //                 QMComponent curr = source;
     //
     //                 for (var i = 0; i < chain_len; i++)
     //                 {
-    //                     var splitter = new BeamSplitter(dir, splitter_type, $"splitter{i}");
+    //                     var splitter = new QMCBeamSplitter(dir, splitter_type, $"splitter{i}");
     //                     comps.Add(splitter);
     //                     curr.Connect(splitter, dir, 1);
     //                     curr = splitter;
@@ -333,20 +333,20 @@ public class CalculationTest
     //
     //                 var passes = 0;
     //
-    //                 while(!Calculator.CalculationStep(comps) && passes < Calculator.MAX_PASSES)
+    //                 while(!QMCalculator.CalculationStep(comps) && passes < QMCalculator.MAX_PASSES)
     //                 {
     //                     passes++;
     //
     //                     var s = comps.Skip(1).SkipLast(1).Aggregate("", (s, c) => s + $"{c.OutAmplitudes[dir].Magnitude:F3}:");
     //
-    //                     var rev_dir = Directions.Reverse(dir);
+    //                     var rev_dir = QMDirections.Reverse(dir);
     //                     
     //                     s = $"({source.OutAmplitudes[dir].Magnitude:F3},{source.InAmplitudes[dir].Magnitude:F3}):{s}:({dest.InAmplitudes[rev_dir].Magnitude})";
     //                     Debug.WriteLine(s);
     //                 }
     //                 Debug.WriteLine("");
     //                 
-    //                 Assert.True(passes < Calculator.MAX_PASSES);
+    //                 Assert.True(passes < QMCalculator.MAX_PASSES);
     //             }
     //         }
     //     }

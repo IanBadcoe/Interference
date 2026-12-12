@@ -1,11 +1,10 @@
-using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Godot;
 
-namespace Interference.Code.QuantumMaths;
+namespace Interference.QuantumMaths;
 
-public class ComplexToleranceComparer(float tolerance = ComplexToleranceComparer.DEFAULT_TOLERANCE) : IEqualityComparer<Complex>
+public class QMComplexToleranceComparer(float tolerance = QMComplexToleranceComparer.DEFAULT_TOLERANCE) : IEqualityComparer<Complex>
 {
     public const float DEFAULT_TOLERANCE = 1e-3f;
     

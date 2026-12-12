@@ -8,3 +8,4 @@
 /tests/UnitTests/obj/
 
 **/*.user
+/game/.idea/.idea.Interference/.idea/doctool/

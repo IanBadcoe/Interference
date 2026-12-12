@@ -1,12 +1,12 @@
 using Godot;
-using Interference.Code.QuantumMaths;
+using Interference.QuantumMaths;
 
 namespace Interference.LevelObject.QuantumComponent;
 
 public partial class LaserBeam : Node2D
 {
-	public static LaserBeam Create(Vector2 start, Vector2 end, Beam beam1,
-		Beam beam2)
+	public static LaserBeam Create(Vector2 start, Vector2 end, QMBeam beam1,
+		QMBeam beam2)
 	{
 		var beam = PackedScenes.Instance.LaserBeam.Instantiate<LaserBeam>();
 		beam._start = start;
@@ -21,8 +21,8 @@ public partial class LaserBeam : Node2D
 
 	private Vector2 _start;
 	private Vector2 _end;
-	private Beam _beam1;
-	private Beam _beam2;
+	private QMBeam _beam1;
+	private QMBeam _beam2;
 	
 
 	public override void _Ready()

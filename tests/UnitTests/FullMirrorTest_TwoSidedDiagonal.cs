@@ -1,6 +1,5 @@
 ﻿using System.Numerics;
-using Interference.Code.QuantumMaths;
-using Components = Interference.Code.QuantumMaths.Components;
+using Interference.QuantumMaths;
 
 namespace UnitTests;
 
@@ -9,9 +8,9 @@ public class FullMirrorTest_TwoSidedDiagonal
     [Fact]
     public void DoesNotCrashWithNullPorts()
     {
-        foreach (var dir in Directions.DiagonalDirections)
+        foreach (var dir in QMDirections.DiagonalDirections)
         {
-            var mirror = new FullMirror4Tests(dir, Calculator.MirrorType.TwoSided);
+            var mirror = new QmcFullMirror4Tests(dir, QMCalculator.MirrorType.TwoSided);
 
             Assert.False(mirror.IsConverged());
             mirror.Calculate();
@@ -21,25 +20,25 @@ public class FullMirrorTest_TwoSidedDiagonal
     [Fact]
     public void ConvergesWhenCalculated()
     {
-        foreach (var dir in Directions.DiagonalDirections)
+        foreach (var dir in QMDirections.DiagonalDirections)
         {
-            var back_dir = Directions.Reverse(dir);
+            var back_dir = QMDirections.Reverse(dir);
 
-            var mirror = new FullMirror4Tests(dir, Calculator.MirrorType.TwoSided);
+            var mirror = new QmcFullMirror4Tests(dir, QMCalculator.MirrorType.TwoSided);
 
-            var beam_dir = Directions.Add(dir, 1);
-            var beam_dir2 = Directions.Subtract(dir, 1);
+            var beam_dir = QMDirections.Add(dir, 1);
+            var beam_dir2 = QMDirections.Subtract(dir, 1);
 
             foreach (var ortho_dir in new[] { beam_dir, beam_dir2 })
             {
-                var in_beam = new Beam(null, mirror, 1)
+                var in_beam = new QMBeam(null, mirror, 1)
                 {
                     Start = new Complex(3, 4)
                 };
 
                 mirror.InPorts[ortho_dir] = in_beam;
 
-                var out_beam = new Beam(mirror, null, 1);
+                var out_beam = new QMBeam(mirror, null, 1);
                 mirror.OutPorts[ortho_dir] = out_beam;
             }
             
@@ -58,31 +57,31 @@ public class FullMirrorTest_TwoSidedDiagonal
     [Fact]
     public void SwapsBeamsOnAdjacentDirectionsFrontAndBack()
     {
-        foreach (var dir in Directions.DiagonalDirections)
+        foreach (var dir in QMDirections.DiagonalDirections)
         {
-            var mirror = new FullMirror4Tests(dir, Calculator.MirrorType.TwoSided);
+            var mirror = new QmcFullMirror4Tests(dir, QMCalculator.MirrorType.TwoSided);
 
-            var beam_dir = Directions.Add(dir, 1);
-            var beam_dir2 = Directions.Subtract(dir, 1);
-            var beam_dir_rev = Directions.Reverse(beam_dir);
-            var beam_dir_rev2 = Directions.Reverse(beam_dir2);
+            var beam_dir = QMDirections.Add(dir, 1);
+            var beam_dir2 = QMDirections.Subtract(dir, 1);
+            var beam_dir_rev = QMDirections.Reverse(beam_dir);
+            var beam_dir_rev2 = QMDirections.Reverse(beam_dir2);
 
-            var in_beam = new Beam(null, mirror, 1);
+            var in_beam = new QMBeam(null, mirror, 1);
             mirror.InPorts[beam_dir] = in_beam;
-            var in_beam2 = new Beam(null, mirror, 1);
+            var in_beam2 = new QMBeam(null, mirror, 1);
             mirror.InPorts[beam_dir2] = in_beam2;
-            var in_beam_rev = new Beam(null, mirror, 1);
+            var in_beam_rev = new QMBeam(null, mirror, 1);
             mirror.InPorts[beam_dir_rev] = in_beam_rev;
-            var in_beam_rev2 = new Beam(null, mirror, 1);
+            var in_beam_rev2 = new QMBeam(null, mirror, 1);
             mirror.InPorts[beam_dir_rev2] = in_beam_rev2;
             
-            var out_beam = new Beam(mirror, null, 1);
+            var out_beam = new QMBeam(mirror, null, 1);
             mirror.OutPorts[beam_dir] = out_beam;
-            var out_beam2 = new Beam(mirror, null, 1);
+            var out_beam2 = new QMBeam(mirror, null, 1);
             mirror.OutPorts[beam_dir2] = out_beam2;
-            var out_beam_rev = new Beam(mirror, null, 1);
+            var out_beam_rev = new QMBeam(mirror, null, 1);
             mirror.OutPorts[beam_dir_rev] = out_beam_rev;
-            var out_beam_rev2 = new Beam(mirror, null, 1);
+            var out_beam_rev2 = new QMBeam(mirror, null, 1);
             mirror.OutPorts[beam_dir_rev2] = out_beam_rev2;
             
             in_beam.Start = new Complex(3, 4);

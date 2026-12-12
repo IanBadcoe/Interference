@@ -3,8 +3,8 @@ using System.Diagnostics;
 using System.Linq;
 using Godot_Util.Ext;
 using Godot;
-using Interference.Code.QuantumMaths;
-using Interference.Code.QuantumMaths.Components;
+using Interference.QuantumMaths;
+using Interference.QuantumMaths.QMComponents;
 
 namespace Interference.LevelObject.QuantumComponent;
 
@@ -16,7 +16,7 @@ public abstract partial class QuantumComponent : Node2D
     [Export]
     private PhysicsBody2D _objectRoot;
     
-    public Component Component { get; protected set; }
+    public QMComponent QmComponent { get; protected set; }
 
     // if we are something that only ever absorbs beams, never emits/reflects or transmits them, then
     // we can save on creating unnecessary beams which can never have amplitude by not creating
@@ -24,12 +24,12 @@ public abstract partial class QuantumComponent : Node2D
     protected bool NeverHasOutputBeam { get; set; }
 
 #nullable enable
-    private readonly Dictionary<Directions.Direction, (LaserBeam beam, QuantumComponent? component, PassiveAbsorber? syntheticAbsorber)> _connections = [];
+    private readonly Dictionary<QMDirections.Direction, (LaserBeam beam, QuantumComponent? component, QMCPassiveAbsorber? syntheticAbsorber)> _connections = [];
     
     public override void _Ready()
     {
         // Subclass should create the component before calling us
-        Debug.Assert(Component != null);
+        Debug.Assert(QmComponent != null);
 
         GetTree().CreateTimer(0.1, processInPhysics: true).Timeout += TraceForConnections;
 
@@ -53,7 +53,7 @@ public abstract partial class QuantumComponent : Node2D
     
     private void OnPutDown()
     {
-        Component.Direction = Quantum.FromGodotAngleDegrees(GetGlobalRotationDegrees());
+        QmComponent.Direction = Quantum.FromGodotAngleDegrees(GetGlobalRotationDegrees());
         GetTree().CreateTimer(0.1, processInPhysics: true).Timeout += TraceForConnections;
     }
 
@@ -68,12 +68,12 @@ public abstract partial class QuantumComponent : Node2D
     }
 
     /// <summary>
-    /// Sets up the connection to the given other component or to a new dummy PassiveAbsorber if otherComponent is null.
+    /// Sets up the connection to the given other component or to a new dummy QMCPassiveAbsorber if otherComponent is null.
     /// </summary>
-    private void ConnectInternal(Directions.Direction direction, Vector2 endPosition, QuantumComponent? otherComponent)
+    private void ConnectInternal(QMDirections.Direction direction, Vector2 endPosition, QuantumComponent? otherComponent)
     {
         DisconnectInternal(direction);
-        otherComponent?.DisconnectInternal(Directions.Reverse(direction));
+        otherComponent?.DisconnectInternal(QMDirections.Reverse(direction));
 
         // absolutely no need to place empty beams between components that can never emit/transmit/reflect anything
         if (NeverHasOutputBeam && otherComponent?.NeverHasOutputBeam == true)
@@ -84,19 +84,19 @@ public abstract partial class QuantumComponent : Node2D
         var level = (Level)GetTree().CurrentScene;
         
         // Simulation library doesn't simulate a beam output that doesn't go to another component, so if the
-        // beam is hitting a wall or some other non-component blocker we create a PassiveAbsorber to be the other end
+        // beam is hitting a wall or some other non-component blocker we create a QMCPassiveAbsorber to be the other end
         // This absorber doesn't need a godot scene, it's managed entirely by this component and is invisible to
         // the outside world
         
-        var otherInnerComponent = otherComponent?.Component;
-        PassiveAbsorber? absorber = null;
+        var otherInnerComponent = otherComponent?.QmComponent;
+        QMCPassiveAbsorber? absorber = null;
         if (otherInnerComponent == null)
         {
-            absorber = new PassiveAbsorber();
+            absorber = new QMCPassiveAbsorber();
             level.QuantumComponents.Add(absorber);
         }
 
-        var (beam1, beam2) = Component.Connect(otherInnerComponent ?? absorber, direction,
+        var (beam1, beam2) = QmComponent.Connect(otherInnerComponent ?? absorber, direction,
             (GetGlobalPosition() - endPosition).Length());
                 
         var laser = LaserBeam.Create(GetGlobalPosition(), endPosition, beam1, beam2);
@@ -105,13 +105,13 @@ public abstract partial class QuantumComponent : Node2D
         _connections[direction] = (laser, otherComponent, absorber);
         if (otherComponent != null)
         {
-            otherComponent._connections[Directions.Reverse(direction)] = (laser, this, null);
+            otherComponent._connections[QMDirections.Reverse(direction)] = (laser, this, null);
         }
         
         level.MarkQuantumStateDirty();
     }
 
-    private bool DisconnectInternal(Directions.Direction direction)
+    private bool DisconnectInternal(QMDirections.Direction direction)
     {
         if (!_connections.TryGetValue(direction, out var tuple))
         {
@@ -120,7 +120,7 @@ public abstract partial class QuantumComponent : Node2D
 
         tuple.beam.QueueFree();
         _connections.Remove(direction);
-        tuple.component?._connections.Remove(Directions.Reverse(direction));
+        tuple.component?._connections.Remove(QMDirections.Reverse(direction));
 
         var level = (Level)GetTree().CurrentScene;
             
@@ -146,7 +146,7 @@ public abstract partial class QuantumComponent : Node2D
 
     private void DestroyConnectionState()
     {
-        foreach (var orthogonalDirection in Directions.OrthogonalDirections)
+        foreach (var orthogonalDirection in QMDirections.OrthogonalDirections)
         {
             DisconnectInternal(orthogonalDirection);
         }
@@ -155,7 +155,7 @@ public abstract partial class QuantumComponent : Node2D
     /// <summary>
     /// Discards any existing connection data, traces orthogonally for components that should connect to this, sets up
     /// the simulation state and creates LaserBeam objects to represent each connection found.
-    /// Creates synthetic PassiveAbsorber components to connect to for any beam that would hit a blocker
+    /// Creates synthetic QMCPassiveAbsorber components to connect to for any beam that would hit a blocker
     /// </summary>
     protected virtual void TraceForConnections()
     {
@@ -179,6 +179,6 @@ public abstract partial class QuantumComponent : Node2D
         }
 
         var level = (Level)GetTree().CurrentScene;
-        level.QuantumComponents.Add(Component);
+        level.QuantumComponents.Add(QmComponent);
     }
 }

@@ -1,10 +1,8 @@
 using System.Collections.Generic;
-using System.Numerics;
-using Godot;
 
-namespace Interference.Code.QuantumMaths;
+namespace Interference.QuantumMaths;
 
-public static class Directions
+public static class QMDirections
 {
     // N.B. We only support beams going in orthogonal directions, the other directions are used to define component
     // orientations only

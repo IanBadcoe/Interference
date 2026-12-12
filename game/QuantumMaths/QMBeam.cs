@@ -1,9 +1,8 @@
-using System;
 using System.Numerics;
 
-namespace Interference.Code.QuantumMaths;
+namespace Interference.QuantumMaths;
 
-// A Beam has a length, and a StateFragment at either end.
+// A QMBeam has a length, and a StateFragment at either end.
 //
 // The amplitude and phase coming in are in the StateFragment at Start and the direction
 // is the direction the beam is going; matching the output port on the component we
@@ -13,13 +12,13 @@ namespace Interference.Code.QuantumMaths;
 // the same; so it is the reverse of the port we're received by, allowing us to have two beams on the same port if necessary,
 // one arriving and one leaving (like with orthogonal reflection, boing: |<--->)
 
-public class Beam(Component from, Component to, float length /*, BeamDirections.Direction direction*/)
+public class QMBeam(QMComponent from, QMComponent to, float length /*, BeamDirections.Direction direction*/)
 {
-    public Component From { get; private init; } = from;
-    public Component To { get; private init; } = to;
+    public QMComponent From { get; private init; } = from;
+    public QMComponent To { get; private init; } = to;
     public float Length { get; private init; } = length;    ///< in wavelengths, so that the phase shift is this * 2Pi
 //    public BeamDirections.Direction Direction { get; private init; } = direction;
 
     public Complex Start { get; set; }
-    public Complex End => Calculator.MoveBackwards(Start, Length);
+    public Complex End => QMCalculator.MoveBackwards(Start, Length);
 }
