@@ -79,7 +79,7 @@ public static class QMCalculator
     
     // opposite pairs, such as NE and SW are equivalent if TwoSided is also set
     // otherwise, we only reflect *to/from* the direction given here
-    public static Matrix4x4 BuildMirrorMatrix(QMDirections.Direction direction, QMCalculator.MirrorType type)
+    public static QMMatrix BuildMirrorMatrix(QMDirections.Direction direction, QMCalculator.MirrorType type)
     {
         // array rows and columns are in the order E, N, W, S...
 
@@ -144,7 +144,7 @@ public static class QMCalculator
             _ => null
         };
 
-        var ret = new Matrix4x4(values);
+        var ret = new QMMatrix(values);
 
         if (type == QMCalculator.MirrorType.TwoSided)
         {
@@ -154,7 +154,7 @@ public static class QMCalculator
         return ret;
     }
 
-    public static Matrix4x4 BuildSplitterMatrix(QMDirections.Direction direction, BeamSplitterType type)
+    public static QMMatrix BuildSplitterMatrix(QMDirections.Direction direction, BeamSplitterType type)
     {
         switch(type)
         {
@@ -168,7 +168,7 @@ public static class QMCalculator
         }
     }
 
-    static Matrix4x4 BuildPrismCubeSplitterMatrix(QMDirections.Direction direction)
+    static QMMatrix BuildPrismCubeSplitterMatrix(QMDirections.Direction direction)
     {
         // complete 180 degree symmetry
         if ((int)direction > 3)
@@ -209,10 +209,10 @@ public static class QMCalculator
             _ => throw new InvalidOperationException()
         };
 
-        return new Matrix4x4(values) / Mathf.Sqrt2;
+        return new QMMatrix(values) / Mathf.Sqrt2;
     }
 
-    public static Matrix4x4 BuildTransmissionMatrix()
+    public static QMMatrix BuildTransmissionMatrix()
     {
         var values = new Complex[,]
         {

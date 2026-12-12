@@ -9,7 +9,7 @@ public class QMState
 {
     MNL.Vector<Complex> InternalVector;
 
-    public MNL.Vector<Complex> Vector => InternalVector.Clone();        // horrible compromise, we need to expose Vector so we can write operator * on Matrix4x4 but MNL.Vector has no way of being made read-only
+    public MNL.Vector<Complex> Vector => InternalVector.Clone();        // horrible compromise, we need to expose Vector so we can write operator * on QMMatrix but MNL.Vector has no way of being made read-only
 
     public Complex E => InternalVector[0];
     public Complex N => InternalVector[1];

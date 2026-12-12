@@ -7,7 +7,7 @@ public class QMCBeamSplitter(
 {
     public QMCalculator.BeamSplitterType Type { get; private set; } = type;      // can be read/write if we ever need that
 
-    Matrix4x4 Matrix => QMCalculator.BuildSplitterMatrix(Direction, Type);
+    QMMatrix Matrix => QMCalculator.BuildSplitterMatrix(Direction, Type);
 
     protected override void CalculateInner()
     {

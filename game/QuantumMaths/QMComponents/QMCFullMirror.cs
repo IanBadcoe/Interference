@@ -5,7 +5,7 @@ public class QMCFullMirror(QMDirections.Direction direction, QMCalculator.Mirror
 {
     public QMCalculator.MirrorType Type { get; private init; } = type;
 
-    Matrix4x4 Matrix => QMCalculator.BuildMirrorMatrix(Direction, Type);
+    QMMatrix Matrix => QMCalculator.BuildMirrorMatrix(Direction, Type);
 
     protected override void CalculateInner()
     {
