@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Interference.LevelObject;
+namespace Interference.LevelObject.BaseClasses;
 
 public partial class Grabbable : StaticBody2D
 {
@@ -9,7 +9,7 @@ public partial class Grabbable : StaticBody2D
 	
 	[Signal]
 	public delegate void PutDownEventHandler();
-	
+
 	[Export]
 	public CollisionShape2D PlacementTestShape { get; private set; }
 	

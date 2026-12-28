@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://mkf4keayogt0"]
 
-[ext_resource type="Script" uid="uid://bxop14lk431dn" path="res://LevelObject/Grabbable.cs" id="1_kjhmf"]
+[ext_resource type="Script" uid="uid://bxop14lk431dn" path="res://LevelObject/BaseClasses/Grabbable.cs" id="1_y56si"]
 [ext_resource type="Texture2D" uid="uid://bnc84qh5ai3t" path="res://Assets/Ian Optics Icons Try/V-1-Mirror.png" id="2_kjhmf"]
 [ext_resource type="Script" uid="uid://dgvrdtqoebcl2" path="res://LevelObject/QuantumComponent/MirrorComponent.cs" id="3_0leqr"]
 
@@ -12,7 +12,7 @@ load_path = "res://.godot/imported/Green-Circle-Base.png-b8abdd9219a95f9f4e046d6
 
 [node name="OneSidedMirror" type="StaticBody2D" unique_id=1068150894 node_paths=PackedStringArray("PlacementTestShape", "Sprite")]
 collision_layer = 7
-script = ExtResource("1_kjhmf")
+script = ExtResource("1_y56si")
 PlacementTestShape = NodePath("CollisionShape2D")
 Sprite = NodePath("Sprite2D")
 

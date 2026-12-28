@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Godot;
+using Grabbable = Interference.LevelObject.BaseClasses.Grabbable;
 
 namespace Interference.Player;
 
@@ -46,7 +47,7 @@ public partial class PlayerCharacter : CharacterBody2D
     /// </summary>
     public float HoldDirection { get; private set; } = 0;
 
-    public LevelObject.Grabbable Held { get; private set; }
+    public Grabbable Held { get; private set; }
 
     public bool IsHoldingObject => Held != null;
 
@@ -159,7 +160,7 @@ public partial class PlayerCharacter : CharacterBody2D
 
                 var result = spaceState.IntersectRay(query);
 
-                var grabbable = result.GetValueOrDefault("collider").As<LevelObject.Grabbable>();
+                var grabbable = result.GetValueOrDefault("collider").As<Grabbable>();
 
                 if (grabbable != null)
                 {
