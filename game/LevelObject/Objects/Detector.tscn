@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://gmppn6b84q5p"]
 
-[ext_resource type="Script" uid="uid://6txmk5vlpq62" path="res://LevelObject/QuantumComponent/Detector.cs" id="1_m7yar"]
+[ext_resource type="Script" uid="uid://6txmk5vlpq62" path="res://LevelObject/Objects/Detector.cs" id="1_dkpp6"]
 [ext_resource type="Texture2D" uid="uid://egrqms7u31o" path="res://Assets/Ian Optics Icons Try/Detector.png" id="2_m7yar"]
 [ext_resource type="Script" uid="uid://dllx5ulm230ev" path="res://LevelObject/QuantumComponent/PassiveAbsorberComponent.cs" id="3_m7yar"]
 
@@ -9,7 +9,7 @@ size = Vector2(16, 16)
 
 [node name="Detector" type="StaticBody2D" unique_id=1068150894 node_paths=PackedStringArray("Component", "PlacementTestShape", "Sprite")]
 collision_layer = 7
-script = ExtResource("1_m7yar")
+script = ExtResource("1_dkpp6")
 Component = NodePath("AbsorberComponent")
 PlacementTestShape = NodePath("CollisionShape2D")
 Sprite = NodePath("Sprite2D")

@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Linq;
 using Godot_Util.Ext;
 using Godot;
+using Interference.LevelObject.BaseClasses;
 using Interference.QuantumMaths;
 using Interference.QuantumMaths.QMComponents;
 

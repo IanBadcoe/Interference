@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dlrbihqywf4g3"]
 
-[ext_resource type="Script" uid="uid://bxop14lk431dn" path="res://LevelObject/Grabbable.cs" id="1_x3dpk"]
+[ext_resource type="Script" uid="uid://bxop14lk431dn" path="res://LevelObject/BaseClasses/Grabbable.cs" id="1_11uqr"]
 [ext_resource type="Texture2D" uid="uid://bdqi8jojsv6vc" path="res://Assets/Ian Optics Icons Try/V-Splitter-v1.png" id="2_po0pi"]
 [ext_resource type="Texture2D" uid="uid://calgd6mcpwp2s" path="res://Assets/Ian Optics Icons Try/Blue-Circle-Base.png" id="2_udtnw"]
 [ext_resource type="Script" uid="uid://dgvrdtqoebcl2" path="res://LevelObject/QuantumComponent/MirrorComponent.cs" id="3_udtnw"]
@@ -10,9 +10,10 @@ size = Vector2(16, 16)
 
 [node name="OneSidedMirror" type="StaticBody2D" unique_id=1068150894 node_paths=PackedStringArray("PlacementTestShape", "Sprite")]
 collision_layer = 7
-script = ExtResource("1_x3dpk")
+script = ExtResource("1_11uqr")
 PlacementTestShape = NodePath("CollisionShape2D")
 Sprite = NodePath("Sprite2D")
+RotationIncrementDegrees = 90
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=530236245]
 shape = SubResource("RectangleShape2D_celk1")

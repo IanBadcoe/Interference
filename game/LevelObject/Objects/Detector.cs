@@ -1,18 +1,16 @@
 using System;
 using System.Numerics;
 using Godot;
+using Interference.LevelObject.BaseClasses;
+using Interference.LevelObject.Interfaces;
 using Interference.QuantumMaths;
 using MathNet.Numerics;
 
 namespace Interference.LevelObject.QuantumComponent;
 
 public partial class Detector
-    : Interference.LevelObject.Grabbable, 
-      ITrigger
+    : GrabbableTrigger
 {
-    [Signal]
-    public delegate void TriggerChangedEventHandler(bool triggered);
-
     public enum TriggerMode
     {
         AnySignal,
@@ -45,10 +43,6 @@ public partial class Detector
     
     [Export] public QuantumComponent Component;
 
-    [Export] public bool IsTriggered;
-
-    bool IsTriggered_Pending;
-
     public override void _Process(double delta)
     {
         base._Process(delta);
@@ -69,22 +63,6 @@ public partial class Detector
             _ => throw new ArgumentOutOfRangeException()
         };
 
-        if (triggered == IsTriggered_Pending) return;
-        
-        IsTriggered_Pending = triggered;
-
-        // IsTriggered_Pending allows us to avoid duplicate signals by noting the real last-seen trigger state
-        // but not have IsOn change before anyone is told
-        //
-        // if this is correctly working, then the effect will be that the detector detects reliably and without
-        // duplicate notifications, and just takes 1s to respond to changes 
-        
-        // is it possible to unit-test this???
-
-        GetTree().CreateTimer(1).Timeout += () =>
-        {
-            IsTriggered = IsTriggered_Pending;
-            EmitSignal(SignalName.TriggerChanged, IsTriggered);
-        };
+        TriggerTriggerSignal(triggered);
     }
 }
